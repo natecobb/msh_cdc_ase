@@ -1,8 +1,12 @@
 # This Repository Guidelines
 
+This project is to build an implementation of the CDC Adult Sepsis Event case finding tool in the MedStar Health Databricks based lakehouse.
+
 ## This project
  - The README.md contains critical information about running the codebase -- keep this up to date at all times
  - Do not attempt to maintain bacward compatibility unless explicitly requested. When unsure ask.
+ - The CDC ASE documentation is in artifacts/sepsis-surveillance-toolkit-aug-2018-508.md
+ - Sample code that builds an ICU registry is in artifacts/1 - build_base_tables.py  -- use this as an example for the *base* tables to draw from, do no draw from the ICU tables if asked for help.
 
 ----------------------------------
 
