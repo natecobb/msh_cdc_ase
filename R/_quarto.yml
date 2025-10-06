@@ -1,0 +1,14 @@
+project:
+  type: default
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    code-fold: show
+
+execute:
+  echo: true
+  warning: false
+  message: true
+  error: false

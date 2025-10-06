@@ -1,0 +1,9 @@
+.databricks
+.Rproj.user
+.env
+.venv
+.DS_Store
+.idea
+uv.lock
+typings
+.Rhistory

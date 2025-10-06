@@ -1,0 +1,107 @@
+---
+title: "Databricks sparklyr Walkthrough"
+author: "MedStar Analytics"
+format:
+  html:
+    df-print: paged
+params:
+  run_databricks: false
+execute:
+  warning: false
+  message: true
+  error: true
+knitr:
+  opts_chunk:
+    collapse: true
+    comment: "#>"
+---
+
+## Overview
+
+This Quarto document demonstrates how to connect to a Databricks cluster from R
+using `sparklyr`, run a simple aggregation with `dplyr`, and collect the results
+locally. Executing the Databricks code requires valid credentials, which are
+sourced from environment variables or a `.env` file in the project root.
+
+Set the `run_databricks` parameter to `true` when rendering to enable remote
+execution. By default the parameter is `false` so the document renders without
+contacting Databricks.
+
+## Environment Setup
+
+```{r message=TRUE}
+# Load helper functions and packages used throughout the document.
+source("R/databricks_connection.R")
+
+library(sparklyr)
+library(dplyr)
+library(DBI)
+
+spark_con <- NULL
+should_run <- isTRUE(params$run_databricks)
+
+if (!should_run) {
+  message(
+    paste(
+      "Parameter run_databricks is FALSE; skipping remote execution.",
+      "Render with -P run_databricks:true to enable."
+    )
+  )
+} else {
+  spark_con <- connect_databricks()
+}
+```
+
+## Inspect Available Tables
+
+```{r eval=params$run_databricks}
+if (is.null(spark_con)) {
+  stop("No Spark connection. Re-render with run_databricks:true")
+}
+
+available_tables <- DBI::dbListTables(spark_con)
+available_tables[1:min(10, length(available_tables))]
+```
+
+## Sample Aggregation
+
+```{r eval=params$run_databricks}
+if (is.null(spark_con)) {
+  stop("No Spark connection. Re-render with run_databricks:true")
+}
+
+sample_table <- "samples.nyctaxi.trips"
+
+if (!sample_table %in% DBI::dbListTables(spark_con)) {
+  stop(
+    paste0(
+      "Sample table '",
+      sample_table,
+      "' not found. Replace 'sample_table' with a valid table."
+    )
+  )
+}
+
+trips <- dplyr::tbl(spark_con, sample_table)
+
+summary_df <- trips |>
+  dplyr::filter(passenger_count > 0) |>
+  dplyr::group_by(passenger_count) |>
+  dplyr::summarise(
+    trip_count = dplyr::n(),
+    average_fare = mean(fare_amount, na.rm = TRUE)
+  ) |>
+  dplyr::arrange(passenger_count) |>
+  dplyr::collect()
+
+summary_df
+```
+
+## Disconnect
+
+```{r}
+if (!is.null(spark_con)) {
+  disconnect_databricks(spark_con)
+  spark_con <- NULL
+}
+```
